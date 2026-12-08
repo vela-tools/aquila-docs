@@ -1,0 +1,46 @@
+---
+slug: /
+title: "Aquila documentation"
+sidebar_label: "Overview"
+sidebar_position: 0
+description: "What Aquila is, how it works with an NGSI-LD context broker, and where to start reading"
+keywords: ["NGSI-LD", "NGSI-LD subscription manager", "subscriptions", "alerts", "email alerts", "SMS alerts", "documentation"]
+---
+
+import RelayShape from '@site/src/components/RelayShape';
+
+# Aquila documentation
+
+Aquila is a web application for the subscriptions of an NGSI-LD context broker. You describe what to watch, for example a `pH` above 8.5 on any `WaterQualityObserved` entity inside a given area, and where the alert goes: a webhook, an email address or a phone number. Aquila creates the matching subscription on the broker. Whenever an entity matches, the broker notifies Aquila, and Aquila delivers the alert and records it in the notification history. Aquila shows which subscriptions exist, whether their notifications are being delivered, and lets you edit, pause, resume and delete them.
+
+![The Aquila subscription list for a local Scorpio broker, with five subscriptions and their delivery state](./assets/list-1440x900.png)
+
+:::warning[Beta]
+
+Aquila is in beta and has not been independently audited. It has been tested against the Scorpio broker only, and it has no logins of its own. Read the [known limitations](known-limitations.md) before you rely on it.
+
+:::
+
+## How Aquila works
+
+<RelayShape />
+
+Aquila has two parts, shipped together in one container image: the application, which runs in the browser, and a small server. The server serves the application and keeps its data in a SQLite database: the brokers, the subscriptions it relays, and the notifications it delivered.
+
+The browser reads entity types and entities straight from the broker, over the NGSI-LD API. Creating, changing and deleting subscriptions goes through the Aquila server, which passes each request on to the broker.
+
+The subscriptions themselves still live on the broker. When you create a subscription, the Aquila server keeps the address you chose and gives the broker its own address instead. Whenever an entity matches, the broker sends the notification to the Aquila server, which then:
+
+- forwards it to your webhook as it is, or sends an email or an SMS that says which entity, which attribute and which value set off the alert;
+- records it, with the result of the delivery, in the notification history;
+- tells the broker whether the delivery worked, so the broker's own delivery counts stay true.
+
+The list still shows the address you chose, not Aquila's. Because the broker sends every notification to Aquila, the broker has to reach the Aquila server, and the Aquila server has to reach your webhook. [Deployment](deployment.md) describes how to set that up.
+
+## Where to start
+
+- [Getting started](getting-started.md) runs Aquila with a local broker and a notification receiver, and takes you from an empty broker to a delivered notification in the history.
+- [Deployment](deployment.md) covers the container image, its configuration, email and SMS, and what the broker and the network need.
+- The guides explain each part of the application: [brokers](guides/brokers.md), [the subscription list and the notification history](guides/subscriptions.md), [the subscription editor](guides/subscription-editor.md) and [the entity explorer](guides/entity-explorer.md).
+- The reference lists the [NGSI-LD subscription members](reference/ngsi-ld-support.md) Aquila reads and writes, and [what Scorpio does differently](reference/broker-compatibility.md) from the specification.
+- [Known limitations](known-limitations.md) and the [roadmap](roadmap.md) say what this release does not do yet, and what comes next.
